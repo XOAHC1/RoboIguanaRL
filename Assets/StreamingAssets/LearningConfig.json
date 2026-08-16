@@ -1,5 +1,5 @@
 {
-    "kb+height_+land_walk++transit": false,
+    "kb+height_land_walk++transit": false,
     "RandomXVelocity": true,
     "RandomYVelocity": true,
     "RandomAngularVelocity": false,

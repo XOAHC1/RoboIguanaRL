@@ -12,7 +12,7 @@ drop_start_idcs = 20
 drop_end_idcs = 0
 
 start = 0
-stop = 10000
+stop = 9000
 idx = np.arange(start, stop)
 time = idx / 200
 
@@ -102,7 +102,8 @@ def plot_phases(behaviour="test", tail=False):
     plt.xlabel("Time")
     plt.ylabel("Phase")
     plt.title(f"Gait phases - {behaviour}")
-    plt.legend()
+    plt.legend(loc='upper center', bbox_to_anchor=(1.1, 1), ncol=1)
+    plt.legend(loc='upper center', bbox_to_anchor=(1.1, 1), ncol=1)
     plt.grid(True)
     plt.tight_layout()
     plt.show()
@@ -125,55 +126,58 @@ def plot_swimming(behaviour = "test"):
     axes[1].set_xlabel("Time")
     ticks = np.arange(start, stop, 200) / 200
     axes[1].set_xticks(ticks)
-    axes[1].legend()
+    axes[1].legend(loc='upper center', bbox_to_anchor=(1.1, 1), ncol=1)
     axes[1].grid(True)
 
-    mark_mode_switch(axes[0])
-    mark_mode_switch(axes[1])
+    # mark_mode_switch(axes[0])
+    # mark_mode_switch(axes[1])
 
 
     # Plot r_T and r_S in separate plot
     if "p_T" in df.columns:
-        plot_phase(axes[0], df["p_T"], r"$\sin$ Tail phase")
+        plot_phase(axes[0], df["p_T"], r"$\sin \theta_{tail}$")
     if "r_T" in df.columns:
         axes[0].plot(time, df["r_T"][start:stop]/40, label=r"$r_T$")
     axes[0].set_title("Tail Activity")
     axes[0].set_ylabel("Phase and relative amplitude")
-    axes[0].legend()
+    axes[0].legend(loc='upper center', bbox_to_anchor=(1.1, 1), ncol=1)
     axes[0].grid(True)
 
     fig.tight_layout()
     fig.show()
 
-    fig, axes = plt.subplots(2, 1, figsize=(10, 6), sharex=True)
+    fig, axes= plt.subplots(1, 1, figsize=(6, 3), sharex=True)
 
-    mark_mode_switch(axes[0])
-    mark_mode_switch(axes[1])
+    # mark_mode_switch(axes[0])
+    # mark_mode_switch(axes[1])
 
     # Plot sin(p_S) and sin(p_T) in one plot
     if "p_S" in df.columns:
-        plot_phase(axes[0], df["p_S"], r"$\sin$ Spine phase")
+        plot_phase(axes, df["p_S"], r"$\sin \theta_s$")
     if "r_S" in df.columns:
-        axes[0].plot(time, df["r_S"][start:stop]-1, label=r"$r_s$")
-    axes[0].set_title("Spine Activity")
-    axes[0].set_ylabel("Phase and relative amplitude")
-    axes[0].legend()
-    axes[0].grid(True)
+        axes.plot(time, df["r_S"][start:stop]-1, label=r"$r_s$")
+    axes.set_title("Spine Activity")
+    axes.set_ylabel("Phase and relative amplitude")
+    axes.legend(loc='upper center', bbox_to_anchor=(1.1, 1), ncol=1)
+    axes.grid(True)
 
-    if "pitch" in df.columns:
-        axes[1].plot(time, (df["pitch"][start:stop]), label="pitch")
-    if "roll" in df.columns:
-        axes[1].plot(time, (df["roll"][start:stop]), label="roll")
-        axes[0].set_title("Spine Pitch and Buoyancy")
 
-    axes[1].set_ylabel("Angle")
-    axes[1].set_xlabel("Time")
+    # Pitch and roll wrong in measurement
+
+    # if "pitch" in df.columns:
+    #     axes[1].plot(time, (df["pitch"][start:stop]), label="pitch")
+    # else: print("no pitch")
+    # if "roll" in df.columns:
+    #     axes[1].plot(time, (df["roll"][start:stop]), label="roll")
+
+    # axes[1].set_ylabel("Angle")
+    # axes[1].legend(loc='upper center', bbox_to_anchor=(1.1, 1), ncol=1)
+    # axes[1].grid(True)
+
+    
+    axes.set_xlabel("Time")
     ticks1= np.arange(start, stop, 200) / 200
-    axes[1].set_xticks(ticks)
-    axes[1].legend()
-    axes[1].grid(True)
-
-
+    axes.set_xticks(ticks)
 
     plt.tight_layout()
     plt.show()
@@ -202,7 +206,7 @@ def plot_walking(behaviour = "test"):
 
     gs = fig.add_gridspec(
         len(groups), 1,
-        height_ratios=[1] * (len(groups)-1) + [0.1]
+        height_ratios=[1] * (len(groups)-1) + [0.3]
     )
 
     axes = [fig.add_subplot(gs[i]) for i in range(len(groups)-1)]
@@ -210,7 +214,7 @@ def plot_walking(behaviour = "test"):
 
     for ax, (title, label, columns) in zip(axes, groups[:-1]):
         ax.sharex(axes[0])
-        mark_mode_switch(ax)
+        # mark_mode_switch(ax)
         for col in columns:
             if title=="Phases":
                 plot_phase(ax, df[col], rf"{label}_{col[2:]}")
@@ -219,7 +223,7 @@ def plot_walking(behaviour = "test"):
 
         ax.set_title(title)
         ax.set_ylabel(f"{label}")
-        ax.legend()
+        ax.legend(loc='upper center', bbox_to_anchor=(1.1, 1), ncol=1)
         ax.grid(True)
 
     axes[-1].set_xlabel("Time")
@@ -227,15 +231,16 @@ def plot_walking(behaviour = "test"):
     axes[-1].set_xticks(ticks)
 
     (title, label, columns) = groups[-1]
-    height = 0
+    height = 0.3
     for col in columns:
         plot_grf(ax_bool, df[col][start:stop], rf"{label}_{col[2:]}", height,  True)
-        height += 0.1
+        height -= 0.1
+    ax_bool.hlines([0, 0.1, 0.2, 0.3, 0.4], -5, 50, color="black", linewidth=0.3)
 
     ax_bool.set_ylabel("")
     ax_bool.set_yticklabels("")
     ax_bool.set_yticks([])
-    ax_bool.legend()
+    ax_bool.legend(loc='upper center', bbox_to_anchor=(1.1, 1), ncol=1)
 
     plt.tight_layout()
     plt.show()
@@ -290,7 +295,7 @@ def plot_everything(behaviour="test"):
 
         ax.set_title(title)
         ax.set_ylabel("Value")
-        ax.legend()
+        ax.legend(loc='upper center', bbox_to_anchor=(1.1, 1), ncol=1)
         ax.grid(True)
 
     axes[-1].set_xlabel("Time")
@@ -319,7 +324,7 @@ def plot_custom(groups, behaviour = "test"):
 
         ax.set_title(title)
         ax.set_ylabel("Value")
-        ax.legend()
+        ax.legend(loc='upper center', bbox_to_anchor=(1.1, 1), ncol=1)
         ax.grid(True)
 
     axes[-1].set_xlabel("Time")
@@ -346,24 +351,24 @@ def plot_target_errors(behaviour="test"):
 
     # x-direction: vx and Tx
     if "vx" in df_plot.columns:
-        axes[0].plot(time, df_plot["vx"], label="vx")
+        axes[0].plot(time, df_plot["vx"], label=r"$v_x$")
     if "xT" in df_plot.columns:
-        axes[0].plot(time, df_plot["xT"], linestyle="--", label="Tx")
+        axes[0].plot(time, df_plot["xT"], linestyle="--", label=r"$v^*_x$")
     axes[0].set_title(f"X velocity tracking")
     axes[0].set_ylabel("Velocity")
     axes[0].grid(True)
-    axes[0].legend()
+    axes[0].legend(loc='upper center', bbox_to_anchor=(1.1, 1), ncol=1)
 
     # y-direction: vy and Ty
     if "vy" in df_plot.columns:
-        axes[1].plot(time, df_plot["vy"], label="vy")
+        axes[1].plot(time, df_plot["vy"], label=r"v_y")
     if "yT" in df_plot.columns:
-        axes[1].plot(time, df_plot["yT"], linestyle="--", label="Ty")
+        axes[1].plot(time, df_plot["yT"], linestyle="--", label=r"v_y^*")
     axes[1].set_title(f"Y velocity tracking")
     axes[1].set_ylabel("Velocity")
     axes[1].set_xlabel("Time (s)")
     axes[1].grid(True)
-    axes[1].legend()
+    axes[1].legend(loc='upper center', bbox_to_anchor=(1.1, 1), ncol=1)
 
     fig.tight_layout()
     plt.show()

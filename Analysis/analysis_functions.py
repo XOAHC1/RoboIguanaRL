@@ -195,23 +195,25 @@ def plot_walking(behaviour = "test"):
     groups = [
         ("Phases", r"$\theta$", [col for col in walking_columns if ["p"].__contains__(col[0])]),
         ("Amplitudes", r"$r$", [col for col in walking_columns if ["r"].__contains__(col[0])]),
-        ("GRF", "grf", [col for col in walking_columns if ["C"].__contains__(col[0])])
+        ("GRF", "C", [col for col in walking_columns if ["C"].__contains__(col[0])])
     ]
 
-    fig, axes = plt.subplots(
+    fig = plt.figure(figsize=(10, 8))
+
+    gs = fig.add_gridspec(
         len(groups), 1,
-        figsize=(12, 16),
-        sharex=True
+        height_ratios=[1] * (len(groups)-1) + [0.1]
     )
 
-    for ax, (title, label, columns) in zip(axes, groups):
+    axes = [fig.add_subplot(gs[i]) for i in range(len(groups)-1)]
+    ax_bool = fig.add_subplot(gs[-1], sharex=axes[0])
 
+    for ax, (title, label, columns) in zip(axes, groups[:-1]):
+        ax.sharex(axes[0])
         mark_mode_switch(ax)
         for col in columns:
             if title=="Phases":
                 plot_phase(ax, df[col], rf"{label}_{col[2:]}")
-            elif title=="GRF":
-                plot_grf(ax, df[col][start:stop], rf"{label}_{col[2:]}", simple=True)
             else:
                 ax.plot(time, df[col][start:stop], label=rf"{label}_{col[2:]}")
 
@@ -224,6 +226,17 @@ def plot_walking(behaviour = "test"):
     ticks = np.arange(start, stop, 200) / 200
     axes[-1].set_xticks(ticks)
 
+    (title, label, columns) = groups[-1]
+    height = 0
+    for col in columns:
+        plot_grf(ax_bool, df[col][start:stop], rf"{label}_{col[2:]}", height,  True)
+        height += 0.1
+
+    ax_bool.set_ylabel("")
+    ax_bool.set_yticklabels("")
+    ax_bool.set_yticks([])
+    ax_bool.legend()
+
     plt.tight_layout()
     plt.show()
 
@@ -231,12 +244,21 @@ def plot_phase(ax, data, label):
 
     ax.plot(time, np.sin(data)[start:stop], label=label)
 
-def plot_grf(ax, data, label, simple):
+def plot_grf(ax, data, label, height, simple):
 
     if simple:
         data = data > 0
+        ax.fill_between(
+            time,
+            height,
+            height + 0.1,
+            data,
+            step="post",
+            label=label
+        )
+    
 
-    ax.plot(time, data, label=label)
+    
 
 
 def plot_everything(behaviour="test"):

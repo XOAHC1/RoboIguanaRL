@@ -7,8 +7,8 @@
     "LongEpisodes": true,
 
     "Swimming": false,
-    "Transition": true,
-    "Landing": true,
+    "Transition": false,
+    "Landing": false,
     "2D" : false,
 
     "LegPhases": true,
@@ -21,5 +21,5 @@
     "Tail": true,
 
     "Analysis": false,
-    "GaitAnalysis": true
+    "GaitAnalysis": false
 }

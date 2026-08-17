@@ -1,12 +1,12 @@
 import analysis_functions as af
 
-behaviour = "kb+height_land_walk++transit"
+behaviour = "keepBalance++"
 
 
 af.load_data()
 
 af.plot_swimming(behaviour)
-af.plot_walking(behaviour)
+# af.plot_walking(behaviour)
 af.plot_target_errors(behaviour)
 
 

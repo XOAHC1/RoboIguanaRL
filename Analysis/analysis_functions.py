@@ -79,10 +79,10 @@ def load_data():
     return gait_files
 
 
-def plot_phases(behaviour="test", tail=False):
+def plot_phases(behaviour="test", tail=False, episode= 0):
     """Plot all phase (p_XY) fields for the selected behaviour."""
 
-    df = get_behaviour_df(behaviour)
+    df = get_behaviour_df(behaviour, episode_index=episode)
 
     # Select columns whose names start with "p_"
     phase_columns = [col for col in df.columns if col.startswith("p_")]
@@ -109,9 +109,9 @@ def plot_phases(behaviour="test", tail=False):
 
 
 
-def plot_swimming(behaviour = "test"):
+def plot_swimming(behaviour = "test", episode= 0):
 
-    df = get_behaviour_df(behaviour)
+    df = get_behaviour_df(behaviour, episode_index=episode)
 
     fig, axes = plt.subplots(2, 1, figsize=(10, 6), sharex=True)
 
@@ -160,22 +160,27 @@ def plot_swimming(behaviour = "test"):
     axes.legend(loc='upper center', bbox_to_anchor=(1.05, 1), ncol=1, fontsize='large')
     axes.grid(True)
 
+    axes.set_xlabel("Time")
+    axes.set_xticks(ticks)
+
+    plt.tight_layout()
+    plt.show()
+
 
     # Pitch and roll wrong in measurement
+    fig, axes= plt.subplots(1, 1, figsize=(6, 3), sharex=True)
+    if "pitch" in df.columns:
+        axes.plot(time, (df["pitch"][start:stop]), label="pitch")
+    else: print("no pitch")
+    if "roll" in df.columns:
+        axes.plot(time, (df["roll"][start:stop]), label="roll")
 
-    # if "pitch" in df.columns:
-    #     axes[1].plot(time, (df["pitch"][start:stop]), label="pitch")
-    # else: print("no pitch")
-    # if "roll" in df.columns:
-    #     axes[1].plot(time, (df["roll"][start:stop]), label="roll")
-
-    # axes[1].set_ylabel("Angle")
-    # axes[1].legend(loc='upper center', bbox_to_anchor=(1, 1), ncol=1, fontsize='large')
-    # axes[1].grid(True)
+    axes.set_ylabel("Angle")
+    axes.legend(loc='upper center', bbox_to_anchor=(1, 1), ncol=1, fontsize='large')
+    axes.grid(True)
 
     
     axes.set_xlabel("Time")
-    ticks1= np.arange(start, stop, 200) / 200
     axes.set_xticks(ticks)
 
     plt.tight_layout()
@@ -184,9 +189,9 @@ def plot_swimming(behaviour = "test"):
 
 
 
-def plot_walking(behaviour = "test"):
+def plot_walking(behaviour = "test", episode= 0):
 
-    df = get_behaviour_df(behaviour)
+    df = get_behaviour_df(behaviour, episode_index=episode)
 
     walking_columns = [col for col in df.columns if ["L", "R", "S"].__contains__(col[-1])]
     # walking_columns.remove([col for col in walking_columns if ["o"].__contains__(col[0])])
@@ -265,9 +270,9 @@ def plot_grf(ax, data, label, height, simple):
     
 
 
-def plot_everything(behaviour="test"):
+def plot_everything(behaviour="test", episode= 0):
 
-    df = get_behaviour_df(behaviour)
+    df = get_behaviour_df(behaviour, episode_index=episode)
 
     groups = [
         ("Leg phases",                  ["p_FL", "p_RL", "p_RR", "p_FR"]),
@@ -305,9 +310,9 @@ def plot_everything(behaviour="test"):
     plt.show()
 
 
-def plot_custom(groups, behaviour = "test"): 
+def plot_custom(groups, behaviour = "test", episode= 0): 
 
-    df = get_behaviour_df(behaviour)
+    df = get_behaviour_df(behaviour, episode_index=episode)
 
     fig, axes = plt.subplots(
         len(groups), 1,
@@ -334,10 +339,10 @@ def plot_custom(groups, behaviour = "test"):
     plt.show()
 
 
-def plot_target_errors(behaviour="test"):
+def plot_target_errors(behaviour="test", episode= 0):
     """Plot target vs actual x/y velocities over time in seconds."""
 
-    df = get_behaviour_df(behaviour)
+    df = get_behaviour_df(behaviour, episode_index=episode)
 
     if df.empty:
         print(f"No gait data found for behaviour '{behaviour}'.")

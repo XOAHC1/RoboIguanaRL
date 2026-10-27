@@ -107,8 +107,8 @@ namespace RoboIguanaRL
         /// Number of target resets until locomotion mode is changed when landing.
         /// </summary>
         private int 
-            nextLocomotionmode = 2, 
-            locomotionModeChange= 2;
+            nextLocomotionmode = 1, 
+            locomotionModeChange= 1;
 
         private float fixedHeight;
 
@@ -389,11 +389,22 @@ namespace RoboIguanaRL
             Analysis.AnalysisState["C_FR"]  =   footFR.verticalForce;
             Analysis.AnalysisState["C_RL"]  =   footRL.verticalForce;
             Analysis.AnalysisState["C_RR"]  =   footRR.verticalForce;
-            var r_ang = new Vector3(0, 0, obs.transform.up.z);
-            var p_ang = new Vector3(obs.transform.up.x, 0, 0);
-            Analysis.AnalysisState["roll"]  =   Vector3.Angle(r_ang, Vector3.up);
-            Analysis.AnalysisState["pitch"] =   Vector3.Angle(p_ang, Vector3.up);
-            
+
+            // Extract the robot's pitch and roll relative to the environment's horizontal plane.
+            // These are signed values in degrees and account for the robot's current orientation,
+            // rather than just the unsigned angle between a projected vector and world up.
+            var forward = obs.transform.forward;
+            var right   = obs.transform.right;
+            var horizontalForward = new Vector3(forward.x, 0f, forward.z);
+            var horizontalRight   = new Vector3(right.x, 0f, right.z);
+            // Debug.Log($"forward: {horizontalForward}, right: {horizontalRight}");
+
+            float pitch = Mathf.Atan2(forward.y, horizontalForward.magnitude) * Mathf.Rad2Deg;
+            float roll = Mathf.Atan2(right.y, horizontalRight.magnitude) * Mathf.Rad2Deg;
+
+            Analysis.AnalysisState["pitch"] = pitch;
+            Analysis.AnalysisState["roll"] = roll;
+
             CPG.LogState();
 
             Analysis.DoUpdate();
@@ -435,7 +446,7 @@ namespace RoboIguanaRL
 
             // generate target velocities, foreward and upward
             TargetLinearVelocity = new Vector2(
-                training.Config["RandomXVelocity"] ? Random.Range(0.02f, 0.25f): 0.15f,
+                training.Config["RandomXVelocity"] ? Random.Range(0.02f, 0.25f): (locomotionType < 0)? 0.9f: 0.15f,
                 training.Config["RandomYVelocity"] && training.Config["Swimming"]? Random.Range(-0.2f, 0.2f): 0f
             );
             
@@ -455,7 +466,7 @@ namespace RoboIguanaRL
                     0f
                 );
             
-            if (training.Config["Analysis"]) 
+            // if (training.Config["Analysis"]) 
                 Debug.Log($"New Target: \n LinVel: {TargetLinearVelocity} \n AngVel: {TargetAngularVelocity}");
         }
 

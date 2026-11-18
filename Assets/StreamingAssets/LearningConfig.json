@@ -1,25 +1,25 @@
 {
-    "kb+height_land_walk++!": false,
+    "run_ID": false,
     "RandomXVelocity": false,
     "RandomYVelocity": true,
     "RandomAngularVelocity": false,
-    "RandomStart": true,
+    "RandomStart": false,
     "LongEpisodes": true,
 
-    "Swimming": false,
+    "Swimming": true,
     "Transition": false,
-    "Landing": true,
+    "Landing": false,
     "2D" : false,
 
-    "LegPhases": true,
+    "LegPhases": false,
     "LegAmplitudes": false,
     "LegRotations": false,
-    "SpinePhases": true,
-    "SpineAmplitudes": true,
-    "SpinePitch": true,
-    "Buoyancy": true,
-    "Tail": true,
+    "SpinePhases": false,
+    "SpineAmplitudes": false,
+    "SpinePitch": false,
+    "Buoyancy": false,
+    "Tail": false,
 
     "Analysis": false,
-    "GaitAnalysis": true
+    "GaitAnalysis": false
 }

@@ -6,7 +6,7 @@ using System.Linq;
 using System.Collections.Generic;
 using UnityEngine.SceneManagement;
 using MathNet.Numerics.Statistics;
-using Unity.VisualScripting;
+using Force;
 
 namespace RoboIguanaRL
 {
@@ -15,6 +15,9 @@ namespace RoboIguanaRL
     /// </summary>
     public class RoboIguanaAgentRL : Agent
     {
+        [Header("Physics settings")]
+        public bool SaltWater = false;
+
         /// <summary>
         /// Contact detector for the foot.
         /// </summary>
@@ -125,6 +128,9 @@ namespace RoboIguanaRL
         public override void Initialize()
         {
             Debug.Log("RoboIguanaAgentRL: Initialize");
+
+            applyPhysicsSettings();
+
             decisionRequester = GetComponent<DecisionRequester>();
 
             training = new TrainingManager();
@@ -155,6 +161,19 @@ namespace RoboIguanaRL
             LogObservations();
             
             Debug.Log("Agent initialization over");
+        }
+
+        private void applyPhysicsSettings()
+        {
+            foreach (ForcePoint FP in GetComponentsInChildren<ForcePoint>())
+            {
+                FP.SaltWater = SaltWater;
+            }
+
+            foreach (Force.ForcePointRoboIguana FP in GetComponentsInChildren<Force.ForcePointRoboIguana>())
+            {
+                FP.SaltWater = SaltWater;
+            }
         }
 
         /// <summary>

@@ -244,7 +244,7 @@ ArticulationBody:
   m_LinearDamping: 0
   m_AngularDamping: 0
   m_JointFriction: 0.05
-  m_CenterOfMass: {x: 0.775, y: 0.03, z: 0}
+  m_CenterOfMass: {x: 0.66, y: 0.03, z: 0}
   m_InertiaTensor: {x: 1, y: 1, z: 1}
   m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
   m_IncludeLayers:
@@ -1025,7 +1025,7 @@ Transform:
   m_GameObject: {fileID: 190940785}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.13, y: 0.1, z: 0}
+  m_LocalPosition: {x: 0.081, y: 0.1, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2154,9 +2154,9 @@ MonoBehaviour:
     VectorActionDescriptions: []
     VectorActionSpaceType: 1
     hasUpgradedBrainParametersWithActionSpec: 1
-  m_Model: {fileID: 5022602860645237092, guid: 6582ccc08b4f3634993f712604c68cf7, type: 3}
+  m_Model: {fileID: 0}
   m_InferenceDevice: 0
-  m_BehaviorType: 0
+  m_BehaviorType: 1
   m_BehaviorName: Placeholder
   TeamId: 0
   m_UseChildSensors: 1
@@ -2241,7 +2241,7 @@ MonoBehaviour:
   tailSwayRange: 20
   tailYawRange: 40
   maxBuoyancy: 2.25
-  maxBuoyancyShift: 1
+  maxBuoyancyShift: 0.3
   maxPhaseShift: 0.6
   maxOrientationShift: 1.5
 --- !u!114 &346296845
@@ -3796,7 +3796,7 @@ Transform:
   m_GameObject: {fileID: 661005040}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.673, y: 0.049999952, z: 0}
+  m_LocalPosition: {x: 0.6, y: 0.049999952, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

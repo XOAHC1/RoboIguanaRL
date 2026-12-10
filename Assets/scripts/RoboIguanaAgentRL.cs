@@ -610,6 +610,7 @@ namespace RoboIguanaRL
             if (waiting > 0) {
                 return;
             }
+            // Debug.Log("Mode: \n Swimming: " + training.Config["Swimming"] + "\n Landing: " + training.Config["Landing"]);
 
             // Provide manual control for testing purposes
             var continuousActionsOut = actionsOut.ContinuousActions;
@@ -626,10 +627,10 @@ namespace RoboIguanaRL
                 // spine amplitude
                 continuousActionsOut[9] = 0f;                                  // spine yaw
                 // drection change
-                for (int i = 10; i < 13; i++)                          continuousActionsOut[i] = 0f;
+                for (int i = 10; i < 14; i++)                          continuousActionsOut[i] = 0f;
                 
                 continuousActionsOut[14] = -1;                                   // spine pitch
-                continuousActionsOut[continuousActionsOut.Length-1] = 0f;       // buoyancy
+                continuousActionsOut[continuousActionsOut.Length-1] = -1f;       // buoyancy
                 discreteActionsOut[0] = 2;                                      // tail amp
                 discreteActionsOut[1] = 1;                                      // tail freq
 
@@ -648,7 +649,7 @@ namespace RoboIguanaRL
                 // spine amplitudes
                 continuousActionsOut[9] = 0f;                                 // yaw
                 // drection change
-                for (int i = 10; i < 13; i++)                           continuousActionsOut[i] = 0f;
+                for (int i = 10; i < 14; i++)                           continuousActionsOut[i] = 0f;
                 
                 continuousActionsOut[14] = 0;                                   // spine pitch
                 continuousActionsOut[continuousActionsOut.Length-1] = -1f;      // buoyancy
@@ -666,13 +667,14 @@ namespace RoboIguanaRL
                 // spine amplitudes
                 continuousActionsOut[9] = 1f;                                  // yaw
                 // drection change
-                for (int i = 10; i < 13; i++)                           continuousActionsOut[i] = 0f;
+                for (int i = 10; i < 14; i++)                           continuousActionsOut[i] = 0f;
                 
                 continuousActionsOut[14] = 0;                                   // spine pitch
                 continuousActionsOut[continuousActionsOut.Length-1] = -1f;      // buoyancy
                 discreteActionsOut[0] = 1;                                      // tail amp
                 discreteActionsOut[1] = 0;                                      // tail freq
             }
+
         }
     }
 }

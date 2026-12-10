@@ -658,7 +658,8 @@ namespace RoboIguanaRL
         private void UpdateBuoyancy()
         {
             // use dfferential equation to stabelize buoyancy control
-            Buoyancy.y += BuoyancyShift * TimeStep;
+            Buoyancy.y = 0f;
+            // Buoyancy.y += BuoyancyShift * TimeStep;
             BuoyancyShift += BuoyancyShift2 * TimeStep;
             BuoyancyShift2 =  convergenceB * (convergenceB / 4 * (beta - Buoyancy.y) - BuoyancyShift);
         

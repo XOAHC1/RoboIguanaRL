@@ -1049,7 +1049,6 @@ MonoBehaviour:
   VolumeObject: {fileID: 0}
   VolumeMesh: {fileID: 0}
   Volume: 0.005277
-  SaltWater: 0
   WaterDensity: 997
   DepthBeforeSubmerged: 0.03
   MaxBuoyancyForce: 100
@@ -1118,7 +1117,6 @@ MonoBehaviour:
   VolumeObject: {fileID: 0}
   VolumeMesh: {fileID: 0}
   Volume: 0.0003423
-  SaltWater: 0
   WaterDensity: 997
   DepthBeforeSubmerged: 0.03
   MaxBuoyancyForce: 1000
@@ -2109,6 +2107,7 @@ GameObject:
   - component: {fileID: 346296846}
   - component: {fileID: 346296847}
   - component: {fileID: 346296848}
+  - component: {fileID: 346296849}
   m_Layer: 0
   m_Name: RoboIguana
   m_TagString: robot
@@ -2148,7 +2147,7 @@ MonoBehaviour:
     VectorObservationSize: 50
     NumStackedVectorObservations: 1
     m_ActionSpec:
-      m_NumContinuousActions: 16
+      m_NumContinuousActions: 10
       BranchSizes: 0300000002000000
     VectorActionSize: 
     VectorActionDescriptions: []
@@ -2170,7 +2169,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 346296830}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 18892df27c6dad7428d3bec365f3aad3, type: 3}
   m_Name: 
@@ -2303,6 +2302,32 @@ MonoBehaviour:
   EnergyConsumption: 0
   parameters: []
   phase: 0
+--- !u!114 &346296849
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 346296830}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9eec83cd1fa3a1349abf73ecab49fbc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoboIguanaRL.SimpleRoboIguanaAgentRL
+  agentParameters:
+    maxStep: 0
+  hasUpgradedFromAgentParameters: 1
+  MaxStep: 10000
+  SaltWater: 1
+  footFL: {fileID: 226582460}
+  footFR: {fileID: 1337741628}
+  footRL: {fileID: 1588934152}
+  footRR: {fileID: 1812005742}
+  obs: {fileID: 1363190118}
+  Back: {fileID: 33066901}
+  Body: {fileID: 33066898}
+  Target: {x: 0, y: 0, z: 0}
+  LimbPhaseOffset: 0
 --- !u!1 &363100052
 GameObject:
   m_ObjectHideFlags: 0
@@ -3544,7 +3569,6 @@ MonoBehaviour:
   ConnectedArticulationBody: {fileID: 33066898}
   ConnectedRigidbody: {fileID: 0}
   WaterDensity: 997
-  SaltWater: 0
   AreaX: 0.112
   AreaY: 0.157
   AreaZ: 0.0754
@@ -4055,7 +4079,6 @@ MonoBehaviour:
   VolumeObject: {fileID: 0}
   VolumeMesh: {fileID: 0}
   Volume: 0.00026194
-  SaltWater: 0
   WaterDensity: 997
   DepthBeforeSubmerged: 0.03
   MaxBuoyancyForce: 1000
@@ -4637,7 +4660,6 @@ MonoBehaviour:
   ConnectedArticulationBody: {fileID: 486339488}
   ConnectedRigidbody: {fileID: 0}
   WaterDensity: 997
-  SaltWater: 0
   AreaX: 0.041
   AreaY: 0.033
   AreaZ: 0.025
@@ -4697,7 +4719,6 @@ MonoBehaviour:
   VolumeObject: {fileID: 0}
   VolumeMesh: {fileID: 0}
   Volume: 0.00016763
-  SaltWater: 0
   WaterDensity: 997
   DepthBeforeSubmerged: 0.03
   MaxBuoyancyForce: 1000
@@ -4946,7 +4967,6 @@ MonoBehaviour:
   ConnectedArticulationBody: {fileID: 864638642}
   ConnectedRigidbody: {fileID: 0}
   WaterDensity: 997
-  SaltWater: 0
   AreaX: 0.112
   AreaY: 0.119
   AreaZ: 0.054
@@ -5038,7 +5058,6 @@ MonoBehaviour:
   VolumeObject: {fileID: 0}
   VolumeMesh: {fileID: 0}
   Volume: 0.00016763
-  SaltWater: 0
   WaterDensity: 997
   DepthBeforeSubmerged: 0.03
   MaxBuoyancyForce: 1000
@@ -5581,7 +5600,6 @@ MonoBehaviour:
   VolumeObject: {fileID: 0}
   VolumeMesh: {fileID: 0}
   Volume: 0.00026194
-  SaltWater: 0
   WaterDensity: 997
   DepthBeforeSubmerged: 0.03
   MaxBuoyancyForce: 1000
@@ -6046,7 +6064,6 @@ MonoBehaviour:
   VolumeObject: {fileID: 0}
   VolumeMesh: {fileID: 0}
   Volume: 0.00026194
-  SaltWater: 0
   WaterDensity: 997
   DepthBeforeSubmerged: 0.03
   MaxBuoyancyForce: 1000
@@ -6529,7 +6546,6 @@ MonoBehaviour:
   VolumeObject: {fileID: 0}
   VolumeMesh: {fileID: 0}
   Volume: 0.00016763
-  SaltWater: 0
   WaterDensity: 997
   DepthBeforeSubmerged: 0.03
   MaxBuoyancyForce: 1000
@@ -6598,7 +6614,6 @@ MonoBehaviour:
   VolumeObject: {fileID: 0}
   VolumeMesh: {fileID: 0}
   Volume: 0.0003423
-  SaltWater: 0
   WaterDensity: 997
   DepthBeforeSubmerged: 0.03
   MaxBuoyancyForce: 1000
@@ -7806,7 +7821,6 @@ MonoBehaviour:
   VolumeObject: {fileID: 0}
   VolumeMesh: {fileID: 0}
   Volume: 0.00016763
-  SaltWater: 0
   WaterDensity: 997
   DepthBeforeSubmerged: 0.03
   MaxBuoyancyForce: 1000
@@ -7875,7 +7889,6 @@ MonoBehaviour:
   VolumeObject: {fileID: 0}
   VolumeMesh: {fileID: 0}
   Volume: 0.0024287
-  SaltWater: 0
   WaterDensity: 997
   DepthBeforeSubmerged: 0.03
   MaxBuoyancyForce: 50
@@ -8131,7 +8144,6 @@ MonoBehaviour:
   ConnectedArticulationBody: {fileID: 387685261}
   ConnectedRigidbody: {fileID: 0}
   WaterDensity: 997
-  SaltWater: 0
   AreaX: 0.012
   AreaY: 0.0503
   AreaZ: 0.0923
@@ -8394,7 +8406,6 @@ MonoBehaviour:
   VolumeObject: {fileID: 0}
   VolumeMesh: {fileID: 0}
   Volume: 0.0003423
-  SaltWater: 0
   WaterDensity: 997
   DepthBeforeSubmerged: 0.03
   MaxBuoyancyForce: 1000
@@ -8849,7 +8860,6 @@ MonoBehaviour:
   VolumeObject: {fileID: 0}
   VolumeMesh: {fileID: 0}
   Volume: 0.00026194
-  SaltWater: 0
   WaterDensity: 997
   DepthBeforeSubmerged: 0.03
   MaxBuoyancyForce: 1000
@@ -8918,7 +8928,6 @@ MonoBehaviour:
   VolumeObject: {fileID: 0}
   VolumeMesh: {fileID: 0}
   Volume: 0.0003423
-  SaltWater: 0
   WaterDensity: 997
   DepthBeforeSubmerged: 0.03
   MaxBuoyancyForce: 1000
@@ -11469,7 +11478,6 @@ MonoBehaviour:
   VolumeObject: {fileID: 0}
   VolumeMesh: {fileID: 0}
   Volume: 0.010257
-  SaltWater: 0
   WaterDensity: 997
   DepthBeforeSubmerged: 0.03
   MaxBuoyancyForce: 150

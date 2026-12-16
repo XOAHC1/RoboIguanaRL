@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
 using Force;
 
 namespace RoboIguanaRL
@@ -10,7 +11,10 @@ namespace RoboIguanaRL
         public Rigidbody ConnectedRigidbody;
 
         [Header("Water Properties")]
-        public float WaterDensity = 997f;
+        public float WaterDensity = 997f;         // fresh water density kg/m3
+
+        //[Tooltip("Use salt water density (1025 kg/m3)")]
+        public bool SaltWater = false;
 
         [Header("Linear Drag (Local Axis Based)")]
         [Tooltip("Projected area along local X axis (m^2)")]
@@ -48,14 +52,12 @@ namespace RoboIguanaRL
 
         private Vector3 previousLocalVelocity = Vector3.zero;
         private bool isFirstStep = true;
-    
-        public bool resetting = false;
-
-        private Vector3 pos, worldVelocity, localVelocity;
 
         void Awake()
         {
             body = new MixedBody(ConnectedArticulationBody, ConnectedRigidbody);
+
+            if(SaltWater) WaterDensity = 1025f;
 
             if (!body.isValid)
             {
@@ -67,33 +69,15 @@ namespace RoboIguanaRL
 
         void FixedUpdate()
         {
-            // let time to reset 
-            if (resetting) {Debug.Log("happened");return;}
-
-            // update position
-            pos = transform.position;
-            worldVelocity = GetPointVelocity(pos);
-            localVelocity = transform.InverseTransformDirection(worldVelocity);
-
             ApplyHydrodynamicForces();
         }
 
-        public void ResetFP()
-        {
-            body.ab.angularVelocity = Vector3.zero;
-            body.ab.linearVelocity = Vector3.zero;
-
-            var xDrive = body.ab.xDrive;
-            xDrive.target = 0f;
-            body.ab.xDrive = xDrive;
-
-            previousLocalVelocity = Vector3.zero;
-            localVelocity = Vector3.zero;
-            worldVelocity = Vector3.zero;
-            isFirstStep = true;
-        }
         void ApplyHydrodynamicForces()
         {
+            Vector3 pos = transform.position;
+            Vector3 worldVelocity = GetPointVelocity(pos);
+            Vector3 localVelocity = transform.InverseTransformDirection(worldVelocity);
+
             //---------------------------------------
             // DRAG FORCE
             //---------------------------------------

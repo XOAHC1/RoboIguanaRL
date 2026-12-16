@@ -6,7 +6,6 @@ using System.Linq;
 using System.Collections.Generic;
 using UnityEngine.SceneManagement;
 using MathNet.Numerics.Statistics;
-using Force;
 
 namespace RoboIguanaRL
 {
@@ -170,7 +169,7 @@ namespace RoboIguanaRL
                 FP.SaltWater = SaltWater;
             }
 
-            foreach (Force.ForcePointRoboIguana FP in GetComponentsInChildren<Force.ForcePointRoboIguana>())
+            foreach (ForcePointRoboIguana FP in GetComponentsInChildren<ForcePointRoboIguana>())
             {
                 FP.SaltWater = SaltWater;
             }

@@ -2101,13 +2101,12 @@ GameObject:
   m_Component:
   - component: {fileID: 346296831}
   - component: {fileID: 346296840}
-  - component: {fileID: 346296841}
+  - component: {fileID: 346296849}
   - component: {fileID: 346296844}
   - component: {fileID: 346296845}
   - component: {fileID: 346296846}
   - component: {fileID: 346296847}
   - component: {fileID: 346296848}
-  - component: {fileID: 346296849}
   m_Layer: 0
   m_Name: RoboIguana
   m_TagString: robot
@@ -2144,7 +2143,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity.ML-Agents::Unity.MLAgents.Policies.BehaviorParameters
   m_BrainParameters:
-    VectorObservationSize: 50
+    VectorObservationSize: 36
     NumStackedVectorObservations: 1
     m_ActionSpec:
       m_NumContinuousActions: 10
@@ -2162,30 +2161,6 @@ MonoBehaviour:
   m_UseChildActuators: 1
   m_DeterministicInference: 0
   m_ObservableAttributeHandling: 0
---- !u!114 &346296841
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 346296830}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 18892df27c6dad7428d3bec365f3aad3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: '::'
-  agentParameters:
-    maxStep: 0
-  hasUpgradedFromAgentParameters: 1
-  MaxStep: 10000
-  SaltWater: 1
-  footFL: {fileID: 226582460}
-  footFR: {fileID: 1337741628}
-  footRL: {fileID: 1588934152}
-  footRR: {fileID: 1812005742}
-  obs: {fileID: 1363190118}
-  Back: {fileID: 33066901}
-  Body: {fileID: 33066898}
 --- !u!114 &346296844
 MonoBehaviour:
   m_ObjectHideFlags: 0

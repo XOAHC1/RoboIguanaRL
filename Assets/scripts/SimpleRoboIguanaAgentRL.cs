@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using UnityEngine.SceneManagement;
 using MathNet.Numerics.Statistics;
 using UnityEngine.AI;
+using System;
 
 namespace RoboIguanaRL
 {
@@ -90,13 +91,15 @@ namespace RoboIguanaRL
         /// <summary>
         /// Current Target position.
         /// </summary>
-        public Vector3 Target;
-        private Vector3[] Targets = new Vector3[]
-        {
-            new Vector3(0f, 0f, 0f)
-        };
+        public LocomotionTarget Target;
+        private LocomotionTarget[] Targets;
 
         private int t_idx = 0;
+
+        /// <summary>
+        /// Maximum buoyancy output when limited by locomotionMode.
+        /// </summary>
+        private float BuoyancyLimit;
 
         private float fixedHeight;
 
@@ -118,7 +121,6 @@ namespace RoboIguanaRL
         public override void Initialize()
         {
             Debug.Log("RoboIguanaAgentRL: Initialize");
-
 
             // Get components
             decisionRequester = GetComponent<DecisionRequester>();
@@ -145,6 +147,8 @@ namespace RoboIguanaRL
             firstEpisode = true;
             applyPhysicsSettings();
 
+            GetTargets();
+
             // miscellanious
             yVel = 0f;
             velHist = new float[] {0, 0, 0};
@@ -165,6 +169,20 @@ namespace RoboIguanaRL
             {
                 FP.SaltWater = SaltWater;
             }
+        }
+
+        private void GetTargets()
+        {
+            Targets = new LocomotionTarget[]
+            {
+                new LocomotionTarget(new Vector3(1f, 1.5f, 0f), "Swimming"),
+                new LocomotionTarget(new Vector3(2f, 0.1f, 0f), "Walking"),
+                new LocomotionTarget(new Vector3(3f, 0.1f, 0f), "Walking"),
+                new LocomotionTarget(new Vector3(4f, 1f, 0f), "Swimming"),
+            };
+
+            Target = Targets[t_idx];
+
         }
 
         /// <summary>
@@ -241,6 +259,7 @@ namespace RoboIguanaRL
         /// Observed are:
         ///     Target relation:                            3
         ///         Position Error                  3D
+        ///         LocomotionMode                  1D
         ///     World State:                                10
         ///         angular velocty                 3D
         ///         up direction                    3D
@@ -256,33 +275,30 @@ namespace RoboIguanaRL
         ///         Spine pitch                     2D
         ///         Buoyancy                        2D
         ///         Tail State                      3D
-        /// For a total of 36 input dimensions.
+        /// For a total of 37 input dimensions.
         /// </remarks>
         /// <param name="sensor">The vector sensor to add observations to.</param>
         public override void CollectObservations(VectorSensor sensor)
         {
             UpdateTargetIfNecessary();
 
-
             // var relTarget = obs.transform.InverseTransformDirection(TargetLinearVelocity);
             var actVel = obs.linearVelocity; actVel.y = yVel;
             var relObserv = obs.transform.InverseTransformDirection(actVel);
-
 
             if (training.Config["Analysis"]){
                 Debug.Log($"Linear velocity: {actVel} \n Angular velocity: {obs.transform.InverseTransformDirection(obs.angularVelocity)} \n Robot Position: {obs.transform.position}");
                 }
 
-            // Debug.Log($"Target: {TargetLinearVelocity}, ObsVel: {obs.linearVelocity}, act_vel {actVel}");
-            // Debug.Log($"pos: {obs.transform.position}, startPos: {StartingPosition}");
-            // Debug.Log($"Target: ({TargetLinearVelocity.x}, {TargetLinearVelocity.y}), actual: {actVel}");
-
-            // position and velocity observations
-
-            var TargetError = obs.transform.position - Target;
+            var TargetError = obs.transform.position - Target.TargetPosition;
             var angVel = transform.InverseTransformDirection(obs.angularVelocity);
-            sensor.AddObservation(TargetError);
+            var locomotionMode = Target.LocomotionMode == "swimming"? 0f: 1f;
 
+            // target state
+            sensor.AddObservation(TargetError);
+            sensor.AddObservation(locomotionMode);
+
+            // positional information
             sensor.AddObservation(angVel);
             sensor.AddObservation(obs.transform.up);
 
@@ -363,7 +379,8 @@ namespace RoboIguanaRL
             contOut[14] = training.Config["SpinePitch"]?inCont[8]:0;    // Spine Pitch
 
             // buoyancy
-            contOut[15] = inCont[9];
+            if (Target.LocomotionMode == "swimming") contOut[15] = inCont[9];
+            else {contOut[15] = Math.Clamp(inCont[9], -1, BuoyancyLimit);} // TODO: implement Reward penalty for buoyancy values here
 
             // Tail
             for (int i = 0; i < 2; i++) discOut[i] = inDisc[i];
@@ -417,7 +434,7 @@ namespace RoboIguanaRL
         /// </summary>
         private void UpdateTargetIfNecessary()
         {
-            if(obs.transform.position.x >= Target.x) NextTarget();
+            if(obs.transform.position.x >= Target.TargetPosition.x) NextTarget();
         }
 
         /// <summary>
@@ -426,7 +443,9 @@ namespace RoboIguanaRL
         private void NextTarget()
         {
             Target = Targets[t_idx];
-            t_idx += 0;
+            t_idx += 1;
+
+            if (Target.LocomotionMode == "Swimming") BuoyancyLimit = 1;
         }
 
         /// <summary>
@@ -451,6 +470,9 @@ namespace RoboIguanaRL
 
             // keep y velocity up to date
             GetVelocity();
+
+            // update bouyancy limit
+            if (Target.LocomotionMode != "Swimming" && BuoyancyLimit >= -0.09) {BuoyancyLimit -= 0.01f; Debug.Log("Target: " + Target.LocomotionMode + "\n bl: " + BuoyancyLimit);}
 
             // update Robot
             CPG.Step();

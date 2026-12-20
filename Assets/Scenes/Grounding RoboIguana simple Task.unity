@@ -2143,7 +2143,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity.ML-Agents::Unity.MLAgents.Policies.BehaviorParameters
   m_BrainParameters:
-    VectorObservationSize: 36
+    VectorObservationSize: 37
     NumStackedVectorObservations: 1
     m_ActionSpec:
       m_NumContinuousActions: 10
@@ -2301,7 +2301,6 @@ MonoBehaviour:
   obs: {fileID: 1363190118}
   Back: {fileID: 33066901}
   Body: {fileID: 33066898}
-  Target: {x: 0, y: 0, z: 0}
   LimbPhaseOffset: 0
 --- !u!1 &363100052
 GameObject:

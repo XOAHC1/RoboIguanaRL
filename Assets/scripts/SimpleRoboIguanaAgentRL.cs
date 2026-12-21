@@ -238,6 +238,7 @@ namespace RoboIguanaRL
                 Analysis.LogEpisode();
                 }
 
+            t_idx = 0;
             NextTarget();
 
             ResetRobot();
@@ -425,7 +426,18 @@ namespace RoboIguanaRL
         /// </summary>
         private void NextTarget()
         {
-            Target = Targets[t_idx];
+            try
+            {
+                if ((Target.TargetPosition - obs.transform.position).magnitude < 0.1)
+                {
+                    training.LinRewards["targetReached"] = 1;
+                }
+                Target = Targets[t_idx];
+            } catch
+            {
+                EndEpisode();
+            }
+  
             t_idx += 1;
 
             if (Target.LocomotionMode == "Swimming") BuoyancyLimit = 1;

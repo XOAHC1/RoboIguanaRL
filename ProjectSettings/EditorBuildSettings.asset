@@ -8,9 +8,12 @@ EditorBuildSettings:
   - enabled: 0
     path: Assets/Scenes/AskoAlgae.unity
     guid: 8124e5870f4fd4c779e7a5f994e84ad1
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/KTH Tank RoboIguana.unity
     guid: 17bccd10618ff1c4b91b2cdbf818540a
+  - enabled: 1
+    path: Assets/Scenes/Grounding RoboIguana simple Task.unity
+    guid: 75f2e911bc0d4a74c82b53ce48dcc56a
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f,
       type: 2}

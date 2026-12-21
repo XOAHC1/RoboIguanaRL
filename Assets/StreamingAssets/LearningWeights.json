@@ -13,7 +13,7 @@
     "l_baseReward": 0,
     "l_crash": 0,
     "l_simpleTrainingPenalties": 0,
-    "l_targetReached": 0,
+    "l_targetReached": 2,
     "e_yPos": 0,
     "e_orientation": 0
 }

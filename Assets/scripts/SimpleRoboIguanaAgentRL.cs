@@ -5,7 +5,6 @@ using Unity.MLAgents.Sensors;
 using System.Linq;
 using System.Collections.Generic;
 using UnityEngine.SceneManagement;
-using MathNet.Numerics.Statistics;
 using System;
 
 namespace RoboIguanaRL
@@ -171,9 +170,9 @@ namespace RoboIguanaRL
             Targets = new LocomotionTarget[]
             {
                 new LocomotionTarget(new Vector3(1f, 1.5f, 0f), "Swimming"),
-                new LocomotionTarget(new Vector3(2f, 0.1f, 0f), "Walking"),
                 new LocomotionTarget(new Vector3(3f, 0.1f, 0f), "Walking"),
-                new LocomotionTarget(new Vector3(4f, 1f, 0f), "Swimming"),
+                new LocomotionTarget(new Vector3(5f, 0.1f, 0f), "Walking"),
+                new LocomotionTarget(new Vector3(7f, 1f, 0f), "Swimming"),
             };
 
             Target = Targets[t_idx];
@@ -432,6 +431,7 @@ namespace RoboIguanaRL
             t_idx += 1;
 
             if (Target.LocomotionMode == "Swimming") BuoyancyLimit = 1;
+            Debug.Log($"Next Target: \n     Position: {Target.TargetPosition} \n    Mode: {Target.LocomotionMode}");
         }
 
         /// <summary>
@@ -576,7 +576,7 @@ namespace RoboIguanaRL
                 continuousActionsOut[i] = 0f;
             }
 
-            continuousActionsOut[6] = -1f;                                   // spine amp
+            continuousActionsOut[6] = 0f;                                  // spine amp
             continuousActionsOut[7] = -1f;                                  // buoyancy
 
             // tail controls

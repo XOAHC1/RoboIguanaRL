@@ -629,7 +629,7 @@ namespace RoboIguanaRL
             // Spine pitch
             alpha = continuous[ActionIdxSpine];
             // Buoyancy module target
-            beta = maxBuoyancy * 1.8f * (continuous[ActionIdxBuoyancy] + 1) / 2;
+            beta = maxBuoyancy * 1f * (continuous[ActionIdxBuoyancy] + 1) / 2;
 
             // Tail Parameters
             for (int i = 0; i < TailChanges.Length; i++)
@@ -658,8 +658,8 @@ namespace RoboIguanaRL
         private void UpdateBuoyancy()
         {
             // use dfferential equation to stabelize buoyancy control
-            Buoyancy.y = 0f;
-            // Buoyancy.y += BuoyancyShift * TimeStep;
+            // Buoyancy.y = 0f;
+            Buoyancy.y += BuoyancyShift * TimeStep;
             BuoyancyShift += BuoyancyShift2 * TimeStep;
             BuoyancyShift2 =  convergenceB * (convergenceB / 4 * (beta - Buoyancy.y) - BuoyancyShift);
         

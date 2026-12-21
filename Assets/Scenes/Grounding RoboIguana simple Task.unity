@@ -2143,14 +2143,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity.ML-Agents::Unity.MLAgents.Policies.BehaviorParameters
   m_BrainParameters:
-    VectorObservationSize: 37
+    VectorObservationSize: 33
     NumStackedVectorObservations: 1
     m_ActionSpec:
-      m_NumContinuousActions: 10
+      m_NumContinuousActions: 8
       BranchSizes: 0300000002000000
     VectorActionSize: 
     VectorActionDescriptions: []
-    VectorActionSpaceType: 1
+    VectorActionSpaceType: 0
     hasUpgradedBrainParametersWithActionSpec: 1
   m_Model: {fileID: 0}
   m_InferenceDevice: 0

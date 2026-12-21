@@ -84,11 +84,6 @@ namespace RoboIguanaRL
         private readonly int waitSteps = 150;
 
         /// <summary>
-        /// Number of agent decisions until new target inputs are generated.
-        /// </summary>
-        private int nextTargetSteps, nextTargetFreq = 250;
-
-        /// <summary>
         /// Current Target position.
         /// </summary>
         public LocomotionTarget Target;
@@ -107,11 +102,6 @@ namespace RoboIguanaRL
 
         private float yVel, lastPos;
         private float[] velHist;
-
-        /// <summary>
-        /// Control Parameters.
-        /// </summary>
-        public float LimbPhaseOffset;
 
         private GaitAnalyser Analysis;
 
@@ -133,7 +123,7 @@ namespace RoboIguanaRL
 
             EnergyEstimator = GetComponent<RobotEnergyEstimator>();
             ComponentABs = GetComponentsInChildren<ArticulationBody>().ToList();
-            ComponentABs.Add(Body);;
+            ComponentABs.Add(Body);
 
             // save starting parameters
             transform.GetPositionAndRotation(out StartingPosition, out StartingOrientation);
@@ -171,6 +161,9 @@ namespace RoboIguanaRL
             }
         }
 
+        /// <summary>
+        /// Sets list of targets for the whole run.
+        /// </summary>
         private void GetTargets()
         {
             Targets = new LocomotionTarget[]
@@ -261,21 +254,20 @@ namespace RoboIguanaRL
         ///         Position Error                  3D
         ///         LocomotionMode                  1D
         ///     World State:                                10
-        ///         angular velocty                 3D
+        ///         angular velocity                3D
         ///         up direction                    3D
         ///         Ground contact booleans         4D
-        ///     CPG State:                                  16
-        ///         Phases                          2D
-        ///         Phase shifts                    2D
+        ///     CPG State:                                  14
+        ///         Phases                          1D
+        ///         Phase shifts                    1D
         ///         Amplitudes                      2D
         ///         Ampltude shifts                 2D
         ///         Orientation offsets             4D
         ///         Orientation offset shifts       4D
-        ///     Others:                                     7
-        ///         Spine pitch                     2D
+        ///     Others:                                     5
         ///         Buoyancy                        2D
         ///         Tail State                      3D
-        /// For a total of 37 input dimensions.
+        /// For a total of 33 input dimensions.
         /// </remarks>
         /// <param name="sensor">The vector sensor to add observations to.</param>
         public override void CollectObservations(VectorSensor sensor)
@@ -315,18 +307,13 @@ namespace RoboIguanaRL
             var ampShifts = CPG.GetAmplitudeShifts();
 
             sensor.AddObservation(phases[0]);
-            sensor.AddObservation(phases.Last());
             sensor.AddObservation(phaseShifts[0]);
-            sensor.AddObservation(phaseShifts.Last());
             sensor.AddObservation(amps[0]);
             sensor.AddObservation(amps.Last());
             sensor.AddObservation(ampShifts[0]);
             sensor.AddObservation(ampShifts.Last());
             sensor.AddObservation(CPG.GetOrientationOffsets());
             sensor.AddObservation(CPG.GetOrientationOffsetShifts());
-
-
-            sensor.AddObservation(CPG.GetSpinePitchState());
 
             // Buoyancy
             sensor.AddObservation(CPG.GetBuoyancyState());
@@ -342,13 +329,11 @@ namespace RoboIguanaRL
         /// Possible actions are: 
         ///   continuous:
         ///     for all limb oscillators:
-        ///         change intrinsic frequency  4D
-        ///         change amplitude            4D
-        ///         change orientation          4D
-        ///     for the spine:
         ///         change intrinsic frequency  1D
         ///         change amplitude            1D
-        //          spine pitch target          1D
+        ///         change orientation          4D
+        ///     for the spine:
+        ///         change amplitude            1D
         ///     buoyancy:
         ///         change in buoyancy          1D
         ///   discrete:
@@ -356,7 +341,7 @@ namespace RoboIguanaRL
         ///         yaw amplitude               [0, 1, 2]   Will be translated to [-1, 0, 1] later on.
         ///         frequency                   [0, 1]      Tail off/on
         ///         
-        /// For a total of 18 action dimensions.
+        /// For a total of 10 action dimensions.
         /// </remarks>
         /// <param name="buffers">The action buffers containing the policy decisions.</param>
         public override void OnActionReceived(ActionBuffers buffers)
@@ -374,13 +359,13 @@ namespace RoboIguanaRL
             for (int i=10;i<14;i++) {contOut[i] = inCont[i - 8];}       // Leg Orientation Offset
 
             // Spine Control
-            contOut[4] = inCont[6];                                     // Spine shift
-            contOut[9] = inCont[7];                                     // Spine Amp
-            contOut[14] = training.Config["SpinePitch"]?inCont[8]:0;    // Spine Pitch
+            contOut[4] = inCont[0];                                     // Spine shift
+            contOut[9] = inCont[6];                                     // Spine Amp
+            contOut[14] = 0;    // Spine Pitch
 
             // buoyancy
-            if (Target.LocomotionMode == "swimming") contOut[15] = inCont[9];
-            else {contOut[15] = Math.Clamp(inCont[9], -1, BuoyancyLimit);} // TODO: implement Reward penalty for buoyancy values here
+            if (Target.LocomotionMode == "swimming") contOut[15] = inCont[7];
+            else {contOut[15] = Math.Clamp(inCont[7], -1, BuoyancyLimit);} // TODO: implement Reward penalty for buoyancy values here
 
             // Tail
             for (int i = 0; i < 2; i++) discOut[i] = inDisc[i];
@@ -438,7 +423,7 @@ namespace RoboIguanaRL
         }
 
         /// <summary>
-        /// Sets new target position.
+        /// Selects new target from <c>Targets</c>.
         /// </summary>
         private void NextTarget()
         {
@@ -472,7 +457,7 @@ namespace RoboIguanaRL
             GetVelocity();
 
             // update bouyancy limit
-            if (Target.LocomotionMode != "Swimming" && BuoyancyLimit >= -0.09) {BuoyancyLimit -= 0.01f; Debug.Log("Target: " + Target.LocomotionMode + "\n bl: " + BuoyancyLimit);}
+            if (Target.LocomotionMode != "Swimming" && BuoyancyLimit >= -0.09) {BuoyancyLimit -= 0.01f;}
 
             // update Robot
             CPG.Step();
@@ -583,19 +568,19 @@ namespace RoboIguanaRL
 
             // Phase shifts
             continuousActionsOut[0] = 0f;
+
             // amplitude change
             continuousActionsOut[1] = 0f;
+
             // drection change
             for (int i = 2; i < 6; i++) {
                 continuousActionsOut[i] = 0f;
             }
-            // spine phase
-            continuousActionsOut[6] = -0f;
-            // spine amplitudes
-            continuousActionsOut[7] = 1f;                                  // yaw
-            
-            continuousActionsOut[8] = 0;                                   // spine pitch
-            continuousActionsOut[9] = -1f;      // buoyancy
+
+            continuousActionsOut[6] = -1f;                                   // spine amp
+            continuousActionsOut[7] = -1f;                                  // buoyancy
+
+            // tail controls
             discreteActionsOut[0] = 1;                                      // tail amp
             discreteActionsOut[1] = 0;                                      // tail freq
         

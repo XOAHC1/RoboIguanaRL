@@ -6,7 +6,6 @@ using System.Linq;
 using System.Collections.Generic;
 using UnityEngine.SceneManagement;
 using MathNet.Numerics.Statistics;
-using UnityEngine.AI;
 using System;
 
 namespace RoboIguanaRL
@@ -78,6 +77,11 @@ namespace RoboIguanaRL
         private List<ArticulationBody> ComponentABs;
 
         /// <summary>
+        /// Number of components in the Robot.
+        /// </summary>
+        private int n_components;
+
+        /// <summary>
         /// Number of physics steps to wait at the begin of an episode, to let the robot settle.
         /// </summary>
         private int waiting;
@@ -91,6 +95,8 @@ namespace RoboIguanaRL
 
         private int t_idx = 0;
 
+        public Vector3 Velocity = new Vector3(0f, 0f, 0f);
+
         /// <summary>
         /// Maximum buoyancy output when limited by locomotionMode.
         /// </summary>
@@ -99,9 +105,6 @@ namespace RoboIguanaRL
         private float fixedHeight;
 
         private bool firstEpisode;
-
-        private float yVel, lastPos;
-        private float[] velHist;
 
         private GaitAnalyser Analysis;
 
@@ -119,11 +122,14 @@ namespace RoboIguanaRL
             Analysis = new GaitAnalyser(training.Config["GaitAnalysis"], training.run_id);
 
             CPG = GetComponent<RoboIguanaCPGController>();
+
             CPG.Initialize(Analysis);
 
             EnergyEstimator = GetComponent<RobotEnergyEstimator>();
             ComponentABs = GetComponentsInChildren<ArticulationBody>().ToList();
             ComponentABs.Add(Body);
+
+            n_components = ComponentABs.Count;
 
             // save starting parameters
             transform.GetPositionAndRotation(out StartingPosition, out StartingOrientation);
@@ -138,10 +144,6 @@ namespace RoboIguanaRL
             applyPhysicsSettings();
 
             GetTargets();
-
-            // miscellanious
-            yVel = 0f;
-            velHist = new float[] {0, 0, 0};
 
             LogObservations();
             
@@ -275,11 +277,10 @@ namespace RoboIguanaRL
             UpdateTargetIfNecessary();
 
             // var relTarget = obs.transform.InverseTransformDirection(TargetLinearVelocity);
-            var actVel = obs.linearVelocity; actVel.y = yVel;
-            var relObserv = obs.transform.InverseTransformDirection(actVel);
+            var relObserv = obs.transform.InverseTransformDirection(Velocity);
 
             if (training.Config["Analysis"]){
-                Debug.Log($"Linear velocity: {actVel} \n Angular velocity: {obs.transform.InverseTransformDirection(obs.angularVelocity)} \n Robot Position: {obs.transform.position}");
+                Debug.Log($"Linear velocity: {Velocity} \n Angular velocity: {obs.transform.InverseTransformDirection(obs.angularVelocity)} \n Robot Position: {obs.transform.position}");
                 }
 
             var TargetError = obs.transform.position - Target.TargetPosition;
@@ -384,8 +385,8 @@ namespace RoboIguanaRL
             // Analysis.AnalysisState["mode"]  =   locomotionType;
             // Analysis.AnalysisState["xT"]    =   TargetLinearVelocity.x;
             // Analysis.AnalysisState["yT"]    =   TargetLinearVelocity.y;
-            Analysis.AnalysisState["vx"]    =   obs.linearVelocity.x;
-            Analysis.AnalysisState["vy"]    =   yVel;
+            Analysis.AnalysisState["vx"]    =   Velocity.x;
+            Analysis.AnalysisState["vy"]    =   Velocity.y;
             Analysis.AnalysisState["x"]     =   obs.transform.position.x;
             Analysis.AnalysisState["y"]     =   obs.transform.position.y;
             Analysis.AnalysisState["z"]     =   obs.transform.position.z;
@@ -494,21 +495,19 @@ namespace RoboIguanaRL
             EndEpisode();
         }
         
+        /// <summary>
+        /// Get measure for the total linear velocity of the Robot.
+        /// </summary>
         private void GetVelocity()
         {
-            for (int i = 0; i < velHist.Length-1; i++)
-            {
-                velHist[i] = velHist[i+1];
+            Vector3 averageVelocity = Vector3.zero;
+
+            foreach (ArticulationBody c in ComponentABs) {
+                averageVelocity += c.linearVelocity;
             }
-
-            velHist[^1] = (obs.transform.position.y - lastPos) / Time.fixedDeltaTime;
-            lastPos = obs.transform.position.y;
-
-            yVel = (float) velHist.Mean();
-
-            // Debug.Log($"Pos: {obs.transform.position.y}, lastPos: {lastPos}, velHist: ({velHist[0]}, {velHist[1]}, {velHist[2]}) , vel: {yVel}");
+            Velocity = averageVelocity / n_components;
+  
         }
-
 
         /// <summary>
         /// Gives reward measures to <c>training</c> and applies reward to the agent.

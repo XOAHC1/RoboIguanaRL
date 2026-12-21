@@ -65,6 +65,7 @@ Assets/_Recovery
 
 # ignore training results for now
 results/*
+results/Thesis_results/*
 
 # keep results trained remotely
 !results/SimpleWalking/

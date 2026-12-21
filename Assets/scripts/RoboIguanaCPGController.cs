@@ -514,7 +514,7 @@ namespace RoboIguanaRL
         /// </summary>
         private void ResetBuoyancy(bool randomStart = false)
         {
-            Buoyancy = new Vector3(0f, 0f, 0f);
+            Buoyancy = new Vector3(0f, 1f, 0f);
             if (randomStart) {Buoyancy.y = Random.Range(0, maxBuoyancy); BuoyancyShift2 = Random.Range(0, maxBuoyancy);}
             else BuoyancyShift2 = 2;
             UpdateBuoyancy();

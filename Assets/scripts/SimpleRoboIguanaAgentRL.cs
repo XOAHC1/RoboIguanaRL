@@ -571,8 +571,8 @@ namespace RoboIguanaRL
                     continuousActionsOut[i] = 0f;
                 }
 
-                continuousActionsOut[6] = 0f;                                  // spine amp
-                continuousActionsOut[7] = 0.1f;                                  // buoyancy
+                continuousActionsOut[6] = -1f;                                  // spine amp
+                continuousActionsOut[7] = 0.778f;                                   // buoyancy, neutral at 0.778
 
                 // tail controls
                 discreteActionsOut[0] = 2;                                      // tail amp

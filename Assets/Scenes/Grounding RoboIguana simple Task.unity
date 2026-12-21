@@ -1048,7 +1048,7 @@ MonoBehaviour:
   WaterQueryFrequency: -1
   VolumeObject: {fileID: 0}
   VolumeMesh: {fileID: 0}
-  Volume: 0.00533
+  Volume: 0.005277
   SaltWater: 0
   WaterDensity: 997
   DepthBeforeSubmerged: 0.03
@@ -2217,7 +2217,7 @@ MonoBehaviour:
   tailSwayRange: 20
   tailYawRange: 40
   maxBuoyancy: 2.25
-  maxBuoyancyShift: 0.3
+  maxBuoyancyShift: 0.0005
   maxPhaseShift: 0.6
   maxOrientationShift: 1.5
 --- !u!114 &346296845
@@ -2303,6 +2303,9 @@ MonoBehaviour:
   obs: {fileID: 1363190118}
   Back: {fileID: 33066901}
   Body: {fileID: 33066898}
+  Target:
+    TargetPosition: {x: 0, y: 0, z: 0}
+    LocomotionMode: 
   Velocity: {x: 0, y: 0, z: 0}
 --- !u!1 &363100052
 GameObject:
@@ -8164,7 +8167,7 @@ MonoBehaviour:
   WaterQueryFrequency: -1
   VolumeObject: {fileID: 515608868862784017}
   VolumeMesh: {fileID: 0}
-  Volume: 0.00115
+  Volume: 0.0011073
   SaltWater: 0
   WaterDensity: 997
   DepthBeforeSubmerged: 0.03

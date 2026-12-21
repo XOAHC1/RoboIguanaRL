@@ -157,7 +157,7 @@ namespace RoboIguanaRL
         /// <summary>
         /// Convergence rate for buoyancy toward Shift2;
         /// </summary>
-        private float convergenceB = 100;
+        private float convergenceB = 0.3f;
 
         /// <summary>
         /// Convergence rate for Spine Pitch toward Shift2;
@@ -658,7 +658,6 @@ namespace RoboIguanaRL
         private void UpdateBuoyancy()
         {
             // use dfferential equation to stabelize buoyancy control
-            // Buoyancy.y = 0f;
             Buoyancy.y += BuoyancyShift * TimeStep;
             BuoyancyShift += BuoyancyShift2 * TimeStep;
             BuoyancyShift2 =  convergenceB * (convergenceB / 4 * (beta - Buoyancy.y) - BuoyancyShift);

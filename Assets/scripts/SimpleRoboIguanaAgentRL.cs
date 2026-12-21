@@ -365,13 +365,12 @@ namespace RoboIguanaRL
             // buoyancy
             if (Target.LocomotionMode == "Swimming") {contOut[15] = inCont[7];}
             else if (Target.LocomotionMode == "Landing") {contOut[15] = Math.Clamp(inCont[7], -1, 0.1f);}
-            else {contOut[15] = Math.Clamp(inCont[7], -1, BuoyancyLimit);} // TODO: implement Reward penalty for buoyancy values here
+            else {contOut[15] = Math.Clamp(inCont[7], -1, BuoyancyLimit);}
 
             // Tail
             for (int i = 0; i < 2; i++) discOut[i] = inDisc[i];
 
             // relay actions to CPG
-
             ActionBuffers outBuffer = new ActionBuffers(contOut, discOut);
 
             CPG.ApplyActions(outBuffer);
@@ -381,9 +380,8 @@ namespace RoboIguanaRL
         {
             if (!training.Config["GaitAnalysis"])
                 return;
-            // Analysis.AnalysisState["mode"]  =   locomotionType;
-            // Analysis.AnalysisState["xT"]    =   TargetLinearVelocity.x;
-            // Analysis.AnalysisState["yT"]    =   TargetLinearVelocity.y;
+            Analysis.AnalysisState["xT"]    =   Target.TargetPosition.x;
+            Analysis.AnalysisState["yT"]    =   Target.TargetPosition.y;
             Analysis.AnalysisState["vx"]    =   Velocity.x;
             Analysis.AnalysisState["vy"]    =   Velocity.y;
             Analysis.AnalysisState["x"]     =   obs.transform.position.x;
@@ -509,31 +507,26 @@ namespace RoboIguanaRL
         /// </summary>
         private void GiveReward()
         {
-            // // fore and hind leg touching the ground?
-            // bool groundContact = (footFL.contact || footFR.contact ) &&  (footRL.contact || footRR.contact);
+            // One fore and hind leg each touching the ground?
+            bool groundContact = (footFL.contact || footFR.contact ) && (footRL.contact || footRR.contact);
+            var b = CPG.GetBuoyancyState()[0];
 
-            // // precalculate velocites
-            // var relTarLinVel = obs.transform.InverseTransformDirection(TargetLinearVelocity);
-            // var actVel = obs.linearVelocity; actVel.y = yVel;
-            // var relVel = obs.transform.InverseTransformDirection(actVel);
-            // var relAngVel = obs.transform.InverseTransformDirection(obs.angularVelocity);
+            // Target tracking
+            training.QuadPenalties["targetDistance"] = (obs.transform.position - Target.TargetPosition).magnitude;
 
-            // // linear velocity x
-            // training.ExpRewards["xVel"] = (relVel.x - TargetLinearVelocity.x) / ((TargetLinearVelocity.x != 0)? Mathf.Abs(TargetLinearVelocity.x): 0.01f);
-            // // linear velocity y
-            // training.ExpRewards["yVel"] = (actVel.y - TargetLinearVelocity.y) / ((TargetLinearVelocity.y != 0)? Mathf.Abs(TargetLinearVelocity.y): 0.01f);
-            // // linear velocity z
-            // training.QuadPenalties["zVel"] = relVel.z;
             // // angular velocity roll
             // training.QuadPenalties["rollRate"] = relAngVel.x;
             // // angular velocity yaw
             // training.ExpRewards["yawRate"] = (relAngVel.y - TargetAngularVelocity.x ) / ((TargetAngularVelocity.x != 0)? Mathf.Abs(TargetAngularVelocity.x): 0.01f);
             // // angular velocity pitch
             // training.ExpRewards["pitchRate"] = (relAngVel.z - TargetAngularVelocity.y) /((TargetAngularVelocity.y != 0)? Mathf.Abs(TargetAngularVelocity.y): 0.01f);
+            // ground contact
+            training.LinRewards["groundContact"] = ((Target.LocomotionMode == "Walking") ? 1: -1) * (groundContact ? 1f : 0f);
+
+            training.LinRewards["buoyancyStatus"] = ((Target.LocomotionMode == "Walking") ? -1: 0) * b;
+            
             // // Work
             // training.QuadPenalties["work"] = EnergyEstimator.CurrentEnergy;
-            // // ground contact
-            // training.LinRewards["groundContact"] = (!(locomotionType == 0) ? 1: -1) * (groundContact ? 1f : 0f);
             // // Tail Status
             // training.LinRewards["tailStatus"] = ((locomotionType == 1) ? 1: 0) * -CPG.GetTailState()["yaw amplitude"] / 40;
             // // swimm height
@@ -541,7 +534,7 @@ namespace RoboIguanaRL
             // // orientation of the robot
             // training.ExpRewards["orientation"] = (obs.transform.up - Vector3.up).magnitude / 2;
 
-            // AddReward(training.GetReward());
+            AddReward(training.GetReward());
         }
 
         /// <summary>
@@ -572,7 +565,7 @@ namespace RoboIguanaRL
                 }
 
                 continuousActionsOut[6] = -1f;                                  // spine amp
-                continuousActionsOut[7] = 0.778f;                                   // buoyancy, neutral at 0.778
+                continuousActionsOut[7] = 1f;                                   // buoyancy, neutral at 0.778
 
                 // tail controls
                 discreteActionsOut[0] = 2;                                      // tail amp

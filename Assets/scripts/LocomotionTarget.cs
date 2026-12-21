@@ -1,8 +1,11 @@
 using UnityEngine;
-using Unity.MLAgents;
 
 namespace RoboIguanaRL
 {
+    /// <summary>
+    /// Locomotion Target. Consists of a position and a desired locomotion mode.
+    /// </summary>
+    [System.Serializable]
     public class LocomotionTarget
     {
         /// <summary>

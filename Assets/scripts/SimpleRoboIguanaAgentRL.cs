@@ -130,19 +130,19 @@ namespace RoboIguanaRL
 
             n_components = ComponentABs.Count;
 
+            GetTargets();
+
             // save starting parameters
             transform.GetPositionAndRotation(out StartingPosition, out StartingOrientation);
             StartingPosition.y += 0.01f;
-            var startHeight = training.Config["Swimming"]? 1.5f: 0.5f;
+            var startHeight = Target.LocomotionMode == "Swimming"? 1.5f: 0.5f;
             higherPos = new Vector3(StartingPosition.x, StartingPosition.y+startHeight, StartingPosition.z);
 
             // apply settings
-            MaxStep = training.Config["LongEpisodes"]? 20000: 10000;
-            if (training.Config["2D"]) fixedHeight = training.Config["Swimming"]? higherPos.y: StartingPosition.y;
+            MaxStep = training.Config["LongEpisodes"]? 50000: 10000;
             firstEpisode = true;
             applyPhysicsSettings();
 
-            GetTargets();
 
             LogObservations();
             
@@ -170,9 +170,10 @@ namespace RoboIguanaRL
             Targets = new LocomotionTarget[]
             {
                 new LocomotionTarget(new Vector3(1f, 1.5f, 0f), "Swimming"),
-                new LocomotionTarget(new Vector3(3f, 0.1f, 0f), "Walking"),
+                new LocomotionTarget(new Vector3(3f, 0.1f, 0f), "Landing"),
                 new LocomotionTarget(new Vector3(5f, 0.1f, 0f), "Walking"),
-                new LocomotionTarget(new Vector3(7f, 1f, 0f), "Swimming"),
+                new LocomotionTarget(new Vector3(6f, 0.1f, 0f), "Walking"),
+                new LocomotionTarget(new Vector3(8f, 1f, 0f), "Swimming"),
             };
 
             Target = Targets[t_idx];
@@ -191,7 +192,7 @@ namespace RoboIguanaRL
             // Reset Robot Position
             CPG.DoReset(training.Config["RandomStart"]);
 
-            if (training.Config["Swimming"] || training.Config["Landing"]) Body.TeleportRoot(higherPos, StartingOrientation);
+            if (Target.LocomotionMode != "Walking") Body.TeleportRoot(higherPos, StartingOrientation);
 
             foreach (ArticulationBody ab in ComponentABs)
             {
@@ -230,8 +231,6 @@ namespace RoboIguanaRL
             decisionRequester.DecisionPeriod = 99999;
 
             // set locomotion mode to start value
-            // if (training.Config["Transition"]) {training.Config["Swimming"] = true; training.Config["Landing"] = false;}
-            if (training.Config["Transition"]) {training.Config["Landing"] = true;}
 
             training.NewEpisode();
             if (!firstEpisode) {
@@ -364,7 +363,8 @@ namespace RoboIguanaRL
             contOut[14] = 0;    // Spine Pitch
 
             // buoyancy
-            if (Target.LocomotionMode == "swimming") contOut[15] = inCont[7];
+            if (Target.LocomotionMode == "Swimming") {contOut[15] = inCont[7];}
+            else if (Target.LocomotionMode == "Landing") {contOut[15] = Math.Clamp(inCont[7], -1, 0.1f);}
             else {contOut[15] = Math.Clamp(inCont[7], -1, BuoyancyLimit);} // TODO: implement Reward penalty for buoyancy values here
 
             // Tail
@@ -440,11 +440,6 @@ namespace RoboIguanaRL
         public void FixedUpdate()
         {
             
-            if (training.Config["2D"]) {
-                var p= transform.position; p.y = fixedHeight; transform.position = p; 
-                var v= Body.linearVelocity; v.y = 0; Body.linearVelocity = v;
-                }
-
             // wait after reset
             if (waiting > 0)
             {
@@ -458,7 +453,7 @@ namespace RoboIguanaRL
             GetVelocity();
 
             // update bouyancy limit
-            if (Target.LocomotionMode != "Swimming" && BuoyancyLimit >= -0.09) {BuoyancyLimit -= 0.01f;}
+            if (Target.LocomotionMode != "Swimming" && BuoyancyLimit >= -0.99) {BuoyancyLimit -= 0.002f;}
 
             // update Robot
             CPG.Step();
@@ -558,31 +553,53 @@ namespace RoboIguanaRL
             if (waiting > 0) {
                 return;
             }
-            // Debug.Log("Mode: \n Swimming: " + training.Config["Swimming"] + "\n Landing: " + training.Config["Landing"]);
 
             // Provide manual control for testing purposes
             var continuousActionsOut = actionsOut.ContinuousActions;
             var discreteActionsOut = actionsOut.DiscreteActions;
+        
+            if (Target.LocomotionMode == "Swimming")
+            {
+                // Phase shifts
+                continuousActionsOut[0] = -1f;
 
+                // amplitude change
+                continuousActionsOut[1] = 0f;
 
-            // Phase shifts
-            continuousActionsOut[0] = 0f;
+                // drection change
+                for (int i = 2; i < 6; i++) {
+                    continuousActionsOut[i] = 0f;
+                }
 
-            // amplitude change
-            continuousActionsOut[1] = 0f;
+                continuousActionsOut[6] = 0f;                                  // spine amp
+                continuousActionsOut[7] = 0.1f;                                  // buoyancy
 
-            // drection change
-            for (int i = 2; i < 6; i++) {
-                continuousActionsOut[i] = 0f;
+                // tail controls
+                discreteActionsOut[0] = 2;                                      // tail amp
+                discreteActionsOut[1] = 1;                                      // tail freq
             }
 
-            continuousActionsOut[6] = 0f;                                  // spine amp
-            continuousActionsOut[7] = -1f;                                  // buoyancy
+            else //(Target.LocomotionMode == "Walking") 
+            {
+                // Phase shifts
+                continuousActionsOut[0] = 0f;
 
-            // tail controls
-            discreteActionsOut[0] = 1;                                      // tail amp
-            discreteActionsOut[1] = 0;                                      // tail freq
-        
+                // amplitude change
+                continuousActionsOut[1] = 0f;
+
+                // drection change
+                for (int i = 2; i < 6; i++) {
+                    continuousActionsOut[i] = 0f;
+                }
+
+                continuousActionsOut[6] = 0f;                                  // spine amp
+                continuousActionsOut[7] = -1f;                                  // buoyancy
+
+                // tail controls
+                discreteActionsOut[0] = 1;                                      // tail amp
+                discreteActionsOut[1] = 0;                                      // tail freq
+            }
+
 
         }
     }

@@ -1,24 +1,11 @@
 {
-    "run_ID": false,
+    "simple_gait_transition_test": false,
     "RandomXVelocity": false,
     "RandomYVelocity": false,
     "RandomAngularVelocity": false,
     "RandomStart": false,
     "LongEpisodes": true,
 
-    "Swimming": false,
-    "Transition": false,
-    "Landing": false,
-    "2D" : false,
-
-    "LegPhases": true,
-    "LegAmplitudes": true,
-    "LegRotations": true,
-    "SpinePhases": false,
-    "SpineAmplitudes": false,
-    "SpinePitch": false,
-    "Buoyancy": true,
-    "Tail": false,
 
     "Analysis": false,
     "GaitAnalysis": false

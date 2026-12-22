@@ -77,9 +77,9 @@ Executable
 Analysis/__pycache__
 
 # keep results trained remotely
-!results/
-!results/SimpleWalking/
-!results/SimpleWalking/**
+!results/simple_gait_transition/
+results/simple_gait_transition/*
+!results/simple_gait_transition/simple_gait_transition.onnx
 
 # Ignore all meta files
 # *.meta
